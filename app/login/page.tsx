@@ -4,21 +4,25 @@ import { supabase } from '../../lib/supabase'
 import { useRouter } from 'next/navigation'
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('') // 改成手机号
   const [password, setPassword] = useState('')
-  const [inviteCode, setInviteCode] = useState('') // 新增：邀请码输入框
+  const [inviteCode, setInviteCode] = useState('')
   const [msg, setMsg] = useState('')
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
-  // 注册功能（加入了邀请码逻辑）
+  // 注册功能
   async function signUp() {
+    if (!phone || !password) return setMsg('请填写手机号和密码')
+    
     setLoading(true)
     setMsg('')
 
-    // 1. 先注册账号
+    // 核心技巧：把手机号伪装成邮箱格式去注册，绕过短信验证
+    const fakeEmail = `${phone}@phone.com` 
+
     const { data: authData, error: authError } = await supabase.auth.signUp({ 
-      email, 
+      email: fakeEmail, 
       password 
     })
 
@@ -28,11 +32,9 @@ export default function LoginPage() {
       return
     }
 
-    // 2. 如果注册成功，处理邀请码和生成个人资料
     if (authData.user) {
       let invitedById = null
 
-      // 如果填了邀请码，去数据库查这个邀请码是谁的
       if (inviteCode) {
         const { data: inviter } = await supabase
           .from('profiles')
@@ -40,15 +42,9 @@ export default function LoginPage() {
           .eq('invite_code', inviteCode.toUpperCase())
           .single()
         
-        if (inviter) {
-          invitedById = inviter.id
-        } else {
-          // 如果邀请码填错了，虽然注册成功，但提示一下
-          setMsg('注册成功，但您填写的邀请码无效，已被忽略。')
-        }
+        if (inviter) invitedById = inviter.id
       }
 
-      // 3. 为用户创建个人资料（生成专属邀请码，绑定邀请人）
       const myNewCode = Math.random().toString(36).slice(2, 8).toUpperCase()
       
       await supabase.from('profiles').insert({
@@ -58,9 +54,7 @@ export default function LoginPage() {
         balance: 0
       })
 
-      if (!msg) {
-        setMsg('注册成功！请直接登录。')
-      }
+      setMsg('注册成功！请直接登录。')
     }
     
     setLoading(false)
@@ -68,12 +62,20 @@ export default function LoginPage() {
 
   // 登录功能
   async function signIn() {
+    if (!phone || !password) return setMsg('请填写手机号和密码')
+
     setLoading(true)
     setMsg('')
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const fakeEmail = `${phone}@phone.com`
+    
+    const { error } = await supabase.auth.signInWithPassword({ 
+      email: fakeEmail, 
+      password 
+    })
+    
     setLoading(false)
     if (error) {
-      setMsg('登录失败：' + error.message)
+      setMsg('登录失败：手机号或密码错误')
     } else {
       setMsg('登录成功！即将跳转...')
       setTimeout(() => {
@@ -90,10 +92,10 @@ export default function LoginPage() {
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
           <input 
-            type="email" 
-            placeholder="请输入邮箱" 
-            value={email} 
-            onChange={e => setEmail(e.target.value)}
+            type="tel" 
+            placeholder="请输入手机号" 
+            value={phone} 
+            onChange={e => setPhone(e.target.value)}
             style={{ padding: 12, fontSize: 16, borderRadius: 8, border: '1px solid #ccc' }}
           />
           <input 
@@ -104,10 +106,9 @@ export default function LoginPage() {
             style={{ padding: 12, fontSize: 16, borderRadius: 8, border: '1px solid #ccc' }}
           />
           
-          {/* 邀请码输入框 */}
           <input 
             type="text" 
-            placeholder="邀请码（选填，没有可不填）" 
+            placeholder="邀请码（选填）" 
             value={inviteCode} 
             onChange={e => setInviteCode(e.target.value)}
             style={{ padding: 12, fontSize: 16, borderRadius: 8, border: '1px solid #ccc' }}
