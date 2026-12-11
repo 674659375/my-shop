@@ -11,46 +11,114 @@ export default function Home() {
   }, [])
 
   return (
-    <div style={{ backgroundColor: '#f3f4f6', minHeight: '100vh', display: 'flex', justifyContent: 'center', padding: '20px 10px' }}>
+    // 外层：增加了一个非常柔和的渐变色背景
+    <div style={{ 
+      background: 'linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%)', 
+      minHeight: '100vh', 
+      display: 'flex', 
+      justifyContent: 'center', 
+      alignItems: 'center',
+      padding: '20px 10px' 
+    }}>
       
+      {/* 手机壳容器：增加磨砂玻璃质感 */}
       <div style={{
         width: '100%',
-        maxWidth: '420px',
-        backgroundColor: 'var(--bg-color)',
-        minHeight: '80vh',
-        padding: '40px 20px',
-        boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
-        borderRadius: '24px',
-        textAlign: 'center',
-        fontFamily: 'sans-serif'
+        maxWidth: '420px', 
+        backgroundColor: 'rgba(255, 255, 255, 0.85)', // 半透明白
+        backdropFilter: 'blur(20px)', // 毛玻璃效果
+        WebkitBackdropFilter: 'blur(20px)',
+        minHeight: '80vh', 
+        padding: '40px 30px',
+        boxShadow: '0 20px 40px -10px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.05)', // 高级阴影
+        borderRadius: '32px', 
+        border: '1px solid rgba(255,255,255,0.5)',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '24px'
       }}>
         
-        <h1 style={{ fontSize: 28, marginBottom: 10, fontWeight: 'bold' }}>积分担保交易平台</h1>
-        <p style={{ color: '#666', marginBottom: 40 }}>安全、快捷、官方担保</p >
-
-        <div style={{ marginBottom: 40 }}>
-          {user ? (
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
-              <Link href="/profile" style={{ padding: '10px 20px', background: '#333', color: 'white', textDecoration: 'none', borderRadius: 20, fontSize: 14 }}>👤 个人中心</Link>
-              <button onClick={() => supabase.auth.signOut().then(() => window.location.reload())} style={{ padding: '10px 20px', background: '#e5e7eb', color: '#333', border: 'none', borderRadius: 20, cursor: 'pointer', fontSize: 14 }}>退出登录</button>
-            </div>
-          ) : (
-            <Link href="/login" style={{ padding: '12px 30px', background: '#333', color: 'white', textDecoration: 'none', borderRadius: 20, display: 'inline-block', fontWeight: 'bold' }}>去登录 / 注册</Link>
-          )}
+        {/* 第一栏：标题与登录 */}
+        <div style={{ textAlign: 'center', paddingBottom: '20px' }}>
+          <h1 style={{ 
+            fontSize: 34, 
+            marginBottom: 8, 
+            fontWeight: '800', 
+            background: 'linear-gradient(90deg, #1e3a8a, #3b82f6)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            letterSpacing: '-0.5px'
+          }}>
+            AI养老项目
+          </h1>
+          <p style={{ color: '#64748b', marginBottom: 30, fontSize: 14, fontWeight: '500', letterSpacing: '1px' }}>安全、快捷、官方担保</p >
+          
+          <div>
+            {user ? (
+              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                <Link href="/profile" style={{ 
+                  padding: '14px 40px', 
+                  background: '#0f172a', 
+                  color: 'white', 
+                  textDecoration: 'none', 
+                  borderRadius: '100px', 
+                  fontWeight: '600',
+                  boxShadow: '0 10px 20px -5px rgba(15, 23, 42, 0.3)',
+                  transition: 'transform 0.2s'
+                }}>
+                  进入个人中心
+                </Link>
+              </div>
+            ) : (
+              <Link href="/login" style={{ 
+                padding: '14px 40px', 
+                background: '#0f172a', 
+                color: 'white', 
+                textDecoration: 'none', 
+                borderRadius: '100px', 
+                display: 'inline-block', 
+                fontWeight: '600',
+                boxShadow: '0 10px 20px -5px rgba(15, 23, 42, 0.3)'
+              }}>
+                去登录 / 注册
+              </Link>
+            )}
+          </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', alignItems: 'center' }}>
-          
-          <Link href="/buy" style={{ display: 'block', padding: '30px 20px', background: '#e6f7ff', border: '2px solid #0070f3', borderRadius: 16, textDecoration: 'none', color: '#0070f3', width: '100%', transition: '0.3s' }}>
-            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 'bold' }}>🛒 求购积分</h2>
-            <p style={{ fontSize: 14, margin: '10px 0 0 0', color: '#555' }}>花 1 元得 1.15 积分</p >
-          </Link>
+        {/* 第二栏：介绍 */}
+        <div style={{ 
+          background: 'linear-gradient(to bottom right, #ffffff, #f8fafc)', 
+          padding: '24px', 
+          borderRadius: '20px', 
+          border: '1px solid #e2e8f0',
+          boxShadow: 'inset 0 2px 4px rgba(255,255,255,1), 0 4px 6px rgba(0,0,0,0.02)'
+        }}>
+          <h3 style={{ margin: '0 0 12px 0', fontSize: 16, color: '#1e293b', fontWeight: '700' }}>了解我们</h3>
+          <p style={{ margin: 0, fontSize: 14, color: '#475569', lineHeight: 1.6 }}>
+            我们致力于提供最安全、透明的积分担保交易。买家安心，卖家省心。平台官方人工客服全程护航，确保每一笔交易安全落地。
+          </p >
+        </div>
 
-          <Link href="/sell" style={{ display: 'block', padding: '30px 20px', background: '#fff1f0', border: '2px solid #e4393c', borderRadius: 16, textDecoration: 'none', color: '#e4393c', width: '100%', transition: '0.3s' }}>
-            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 'bold' }}>💰 出售积分</h2>
-            <p style={{ fontSize: 14, margin: '10px 0 0 0', color: '#555' }}>1 积分换 1 元</p >
-          </Link>
-
+        {/* 第三栏：视频 */}
+        <div>
+          <h3 style={{ margin: '0 0 12px 0', fontSize: 16, color: '#1e293b', fontWeight: '700' }}>平台介绍视频</h3>
+          <div style={{ 
+            width: '100%', 
+            height: '180px', 
+            background: 'linear-gradient(135deg, #1e293b, #0f172a)', 
+            borderRadius: '20px', 
+            display: 'flex', 
+            flexDirection: 'column',
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            color: '#94a3b8', 
+            fontSize: 14,
+            boxShadow: '0 10px 20px -5px rgba(15, 23, 42, 0.2)'
+          }}>
+            <div>(视频预留位置)</div>
+          </div>
         </div>
 
       </div>
